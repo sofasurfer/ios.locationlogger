@@ -9,7 +9,7 @@ A small iOS app that logs your GPS position in the background and keeps the data
 - **Background logging.** Records latitude, longitude, time and GPS accuracy. It keeps running when the app is in the background or the phone is locked.
 - **Saves only when you move.** A point is stored at most once a minute, and only after you've moved at least 20 m from the last stored point. If the GPS reading is less precise than 20 m, you have to move further than that uncertainty, so GPS drift while standing still doesn't create points.
 - **Restarts itself.** If the app is quit, iOS can relaunch it after a larger move (about 500 m) using significant-location-change monitoring, and logging continues.
-- **Log list.** All points, newest first, shown in local time. Tap an entry to see it on a map. Swipe to delete one, or use **Clear** to delete all.
+- **Log list.** The last 7 days, newest first, shown in local time. **Load more** adds another week of older points. Tap an entry to see it on a map. Swipe to delete one, or use **Clear** to delete all.
 - **Timeline map.** Choose a day to see its route. Drag the slider or press **Play** to move a marker through the points in time order.
 - **CSV export.** Share all points as `locations.csv`:
   ```

@@ -9,6 +9,18 @@ struct ContentView: View {
     @Query(sort: \LocationPoint.timestamp, order: .reverse) private var points: [LocationPoint]
     @State private var confirmClear = false
     @State private var pickingFolder = false
+    /// Oldest date shown in the log after "Load more"; nil shows the last 7 days.
+    @State private var loadedSince: Date?
+
+    /// The newest points, back to the loaded date. Offsets match those in `points`.
+    private var visiblePoints: ArraySlice<LocationPoint> {
+        let since = loadedSince ?? Self.weekBefore(.now)
+        return points.prefix { $0.timestamp >= since }
+    }
+
+    private static func weekBefore(_ date: Date) -> Date {
+        Calendar.current.date(byAdding: .day, value: -7, to: date) ?? date
+    }
 
     var body: some View {
         NavigationStack {
@@ -57,7 +69,8 @@ struct ContentView: View {
                 }
 
                 Section("Log (local time)") {
-                    ForEach(points) { p in
+                    let visible = visiblePoints
+                    ForEach(visible) { p in
                         NavigationLink {
                             PointMapView(point: p)
                         } label: {
@@ -72,6 +85,13 @@ struct ContentView: View {
                     }
                     .onDelete { idx in
                         idx.map { points[$0] }.forEach(context.delete)
+                    }
+                    if visible.count < points.count {
+                        Button("Load more") {
+                            // Count the week from the next hidden point, so gaps in the log are skipped.
+                            loadedSince = Self.weekBefore(points[visible.count].timestamp)
+                        }
+                        .frame(maxWidth: .infinity)
                     }
                 }
             }
@@ -89,6 +109,7 @@ struct ContentView: View {
             .confirmationDialog("Delete all points?", isPresented: $confirmClear, titleVisibility: .visible) {
                 Button("Delete all", role: .destructive) {
                     try? context.delete(model: LocationPoint.self)
+                    loadedSince = nil
                 }
             }
         }
